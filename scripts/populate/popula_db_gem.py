@@ -132,7 +132,7 @@ class MarketSimulator:
         self.events.sort(key=lambda x: x['ts_evento'])
         return self.events
 
-def insert_to_db(data_list):
+def insert_to_db(data_list, fixed_date):
     """Performs batch insertion into PostgreSQL."""
     query = "INSERT INTO evento (id_evento, data, evento) VALUES %s"
     
@@ -141,7 +141,7 @@ def insert_to_db(data_list):
     records = [
         (
             item["id_evento"], 
-            datetime.fromisoformat(item["ts_evento"]).date(), 
+            fixed_date, 
             json.dumps(item)
         ) for item in data_list
     ]
@@ -166,7 +166,8 @@ parameters = {
     "num_matchings": 100_000,
     "num_cancelled_buy": 15,
     "num_cancelled_sell": 15,
-    "num_pending_matching": 10 
+    "num_pending_matching": 10,
+    "default_date": "2023-10-27"
 }
 
 
@@ -176,11 +177,14 @@ if __name__ == "__main__":
     parser.add_argument('--num-cancelled-buy', type=int, default=parameters["num_cancelled_buy"], help='Number of cancelled buy orders')
     parser.add_argument('--num-cancelled-sell', type=int, default=parameters["num_cancelled_sell"], help='Number of cancelled sell orders')
     parser.add_argument('--num-pending-matching', type=int, default=parameters["num_pending_matching"], help='Number of pending matching orders')
+    parser.add_argument('--date', type=str, default=parameters["default_date"], help='Fixed date for data column (YYYY-MM-DD)')
     args = parser.parse_args()
+
+    FIXED_DATE = datetime.strptime(args.date, "%Y-%m-%d").date()
 
     simulator = MarketSimulator(args.num_matchings, args.num_cancelled_buy, args.num_cancelled_sell, args.num_pending_matching)
     print("Generating synthetic financial data...")
     simulated_data = simulator.generate_all_data()
     
     print("Connecting to database...")
-    insert_to_db(simulated_data)
+    insert_to_db(simulated_data, FIXED_DATE)

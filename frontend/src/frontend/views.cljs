@@ -32,15 +32,16 @@
      [:h2 "Reports History"]
      [:button.button {:on-click #(rf/dispatch [:fetch-reports])} "Refresh List"]
      [:table.table.is-fullwidth
-      [:thead [:tr [:th "ID"] [:th "Status"] [:th "Date"] [:th "Action"]]]
+      [:thead [:tr [:th "ID"] [:th "Status"] [:th "Date"] [:th "Duration (ms)"] [:th "Action"]]]
       [:tbody
        (for [r (sort-by :created_at > reports)]
          [:tr {:key (:id r)}
           [:td (str (:id r))]
           [:td (:status r)]
           [:td (str (:created_at r))]
+          [:td (or (:generation_time_ms r) "-")]
           [:td (if (= (:status r) "completed")
-                 [:button.button.is-small.is-link 
+                 [:button.button.is-small.is-link
                   {:on-click #(rf/dispatch [:get-download-url (:id r)])} "Download CSV"]
                  [:button.button.is-small {:disabled true} "Processing"])]])]]]))
 

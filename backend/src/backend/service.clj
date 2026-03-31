@@ -17,7 +17,8 @@
 (defn generate-csv! [id datasource params]
   (try
     (log/info "Starting report generation" {:id id :params params})
-    (let [events (db/get-events datasource params)
+    (let [start-time (System/currentTimeMillis)
+          events (db/get-events datasource params)
           _ (log/info "Events fetched from database" {:id id :event-count (count events)})
           csv-data (flatten-json events)
           s3-key (str "reports/report_" id ".csv")
@@ -29,11 +30,13 @@
       (log/info "Uploading to S3" {:id id :s3-key s3-key})
       (s3/upload-file (System/getenv "S3_BUCKET_NAME") temp-file s3-key)
       (io/delete-file temp-file)
-      (db/update-report-status! datasource id "completed" s3-key)
-      (log/info "Report completed successfully" {:id id :s3-key s3-key}))
+      (let [end-time (System/currentTimeMillis)
+            duration (- end-time start-time)]
+        (db/update-report-status! datasource id "completed" s3-key duration)
+        (log/info "Report completed successfully" {:id id :s3-key s3-key :duration-ms duration})))
     (catch Exception e
       (log/error "Report generation failed" {:id id :error (.getMessage e)})
-      (db/update-report-status! datasource id "error" nil))))
+      (db/update-report-status! datasource id "error" nil 0))))
 
 (defn process-report-async! [id datasource params]
   (future (generate-csv! id datasource params)))

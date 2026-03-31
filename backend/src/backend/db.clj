@@ -26,14 +26,14 @@
        (:tipo_evento params) (java.sql.Date/valueOf (:data params)) "processing"])
     id))
 
-(defn update-report-status! [datasource id status file-path]
+(defn update-report-status! [datasource id status file-path generation-time-ms]
   (jdbc/execute! datasource
-    ["UPDATE report_request SET status = ?, file_path = ? WHERE id = ?"
-     status file-path id]))
+    ["UPDATE report_request SET status = ?, file_path = ?, generation_time_ms = ? WHERE id = ?"
+     status file-path generation-time-ms id]))
 
 (defn fetch-all-reports [datasource]
   (jdbc/execute! datasource
-    ["SELECT id, id_negociador, tipo_evento, data, status, created_at 
+    ["SELECT id, id_negociador, tipo_evento, data, status, created_at, generation_time_ms
       FROM report_request ORDER BY created_at DESC"]
     {:builder-fn rs/as-unqualified-maps}))
 

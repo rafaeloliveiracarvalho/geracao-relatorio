@@ -1,0 +1,10 @@
+{
+  "name": "relatorio-dados-pg-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for trading reports",
+  "dependencies": {
+    "shadow-cljs": "2.20.2",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+    "id_evento": "UUid",
+    "id_ordem": "UUid",
+    "ts_evento": "timestamp",
+    "id_negociador": "UUid", // identificador do negociador (pessoa ou instituição)
+    "simbolo": "string", // símbolo do ativo negociado
+    "parte": "string", // "compra" ou "venda"
+    "qtde": 1, // quantidade negociada
+    "preco": 1.0, // preço negociado
+    "status": "string", // "pendente-matching", "finalizada" ou "cancelada"
+    "negocios": [
+        "uuid"
+    ],
+    "tipo_evento": "string" // "ordem" ou "negocio"
+}
